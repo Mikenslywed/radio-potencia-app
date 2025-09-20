@@ -1,9 +1,20 @@
+import { useEffect } from "react";
+import { router } from "expo-router";
 import { Text, View, StyleSheet, Image } from "react-native";
 
 const EXPO_PUBLIC_BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
 export default function Index() {
   console.log(EXPO_PUBLIC_BACKEND_URL, "EXPO_PUBLIC_BACKEND_URL");
+
+  useEffect(() => {
+    // Redirect to tabs after a short delay to show splash
+    const timer = setTimeout(() => {
+      router.replace("/(tabs)");
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <View style={styles.container}>
