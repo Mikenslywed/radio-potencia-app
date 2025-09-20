@@ -1,98 +1,64 @@
-import React from 'react';
-import { View, Text, StyleSheet, Image, Dimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-const { width, height } = Dimensions.get('window');
+import React from "react";
+import { View, Text, StyleSheet, Image } from "react-native";
 
 export default function HomeScreen() {
   return (
-    <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={['#111827', '#374151', '#111827']}
-        style={styles.gradient}
-      >
-        <View style={styles.content}>
-          <View style={styles.logoContainer}>
-            <View style={styles.logoPlaceholder}>
-              <Text style={styles.logoText}>RADIO & TV</Text>
-              <Text style={styles.logoSubtext}>POTENCIA</Text>
-            </View>
-          </View>
-          
-          <View style={styles.welcomeSection}>
-            <Text style={styles.welcomeTitle}>Bienvenidos</Text>
-            <Text style={styles.welcomeDescription}>
-              Tu estación de radio y canal de televisión favorito
-            </Text>
-          </View>
-        </View>
-      </LinearGradient>
-    </SafeAreaView>
+    <View style={styles.container}>
+      {/* Logo centrado arriba */}
+      <Image source={require("../../assets/logo.png")} style={styles.logo} />
+
+      {/* Texto principal */}
+      <View style={styles.textContainer}>
+        <Text style={styles.welcome}>Welcome to</Text>
+        <Text style={styles.title}>Radio Tele Potencia</Text>
+        <Text style={styles.subtitle}>International</Text>
+      </View>
+
+      {/* Slogan abajo */}
+      <Text style={styles.slogan}>Your favorite radio station</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#111827',
+    backgroundColor: "#0f172a", // color de fondo oscuro
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
   },
-  gradient: {
-    flex: 1,
+  logo: {
+    width: 120,
+    height: 120,
+    resizeMode: "contain",
+    marginBottom: 30,
   },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
+  textContainer: {
+    alignItems: "center",
+    marginBottom: 50,
   },
-  logoContainer: {
-    marginBottom: 40,
+  welcome: {
+    fontSize: 20,
+    color: "#ccc",
+    marginBottom: 5,
   },
-  logoPlaceholder: {
-    width: 200,
-    height: 200,
-    backgroundColor: '#6366f1',
-    borderRadius: 100,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#6366f1',
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 10,
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#fff",
   },
-  logoText: {
-    color: 'white',
-    fontSize: 24,
-    fontWeight: 'bold',
-    textAlign: 'center',
+  subtitle: {
+    fontSize: 22,
+    fontStyle: "italic",
+    color: "#a5b4fc",
+    marginTop: 5,
   },
-  logoSubtext: {
-    color: 'white',
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  welcomeSection: {
-    alignItems: 'center',
-  },
-  welcomeTitle: {
-    color: 'white',
-    fontSize: 32,
-    fontWeight: 'bold',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  welcomeDescription: {
-    color: '#d1d5db',
+  slogan: {
+    position: "absolute",
+    bottom: 40,
     fontSize: 16,
-    textAlign: 'center',
-    lineHeight: 24,
-    maxWidth: 280,
+    color: "#ccc",
+    textAlign: "center",
   },
 });

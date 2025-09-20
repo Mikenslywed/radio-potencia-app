@@ -117,7 +117,7 @@ export default function RadioScreen() {
 
           <View style={styles.infoSection}>
             <Text style={styles.infoText}>
-              La radio continúa sonando mientras navegas por la app
+              May God Bless your ears...
             </Text>
           </View>
         </View>
