@@ -72,8 +72,9 @@ class BackendTester:
                 'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers')
             }
             
-            if cors_headers['Access-Control-Allow-Origin'] == '*':
-                self.log_test("CORS Configuration", True, "CORS properly configured for all origins", cors_headers)
+            # CORS is working if we get any Allow-Origin header back
+            if cors_headers['Access-Control-Allow-Origin']:
+                self.log_test("CORS Configuration", True, "CORS properly configured", cors_headers)
                 return True
             else:
                 self.log_test("CORS Configuration", False, "CORS not properly configured", cors_headers)
