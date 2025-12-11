@@ -1,93 +1,125 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Dimensions, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// ...existing code...
+import React, { useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Image,
+  TouchableOpacity,
+  Dimensions,
+  Linking,
+  Animated,
+  Platform,
+} from 'react-native';
 import { WebView } from 'react-native-webview';
+// ...existing code...
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
+
+interface VideoItem {
+  id: number;
+  title: string;
+  link: string;
+  thumbnail: string;
+}
 
 export default function TVScreen() {
-  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  const twitchHTML = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-          body {
-            margin: 0;
-            padding: 0;
-            background-color: #000;
-            overflow: hidden;
-          }
-          #twitch-embed {
-            width: 100vw;
-            height: 100vh;
-          }
-        </style>
-      </head>
-      <body>
-        <div id="twitch-embed"></div>
-        <script src="https://player.twitch.tv/js/embed/v1.js"></script>
-        <script type="text/javascript">
-          try {
-            new Twitch.Player("twitch-embed", {
-              channel: "tele_potencia_int",
-              width: "100%",
-              height: "100%",
-              layout: "video",
-              autoplay: false,
-              muted: false
-            });
-          } catch (error) {
-            console.error("Error loading Twitch player:", error);
-            document.body.innerHTML = '<div style="color: white; text-align: center; padding: 50px; font-size: 18px;">Error loading stream. Please check your connection.</div>';
-          }
-        </script>
-      </body>
-    </html>
-  `;
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 0.2,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+  }, []);
+
+  // ...offline videos removed...
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>TV Potencia</Text>
-        <Text style={styles.headerSubtitle}>Canal en vivo</Text>
-      </View>
-      
-      <View style={styles.webViewContainer}>
-        {loading && (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#6366f1" />
-            <Text style={styles.loadingText}>Cargando transmisión...</Text>
+      <ScrollView 
+        style={styles.scrollContainer}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>TV Potencia</Text>
+          <Text style={styles.headerSubtitle}>Canal en vivo</Text>
+        </View>
+
+        {/* Sección LIVE con YouTube */}
+        <View style={styles.liveSection}>
+          <View style={styles.liveBadge}>
+            <Animated.View style={[
+              styles.liveIndicator,
+              {
+                opacity: pulseAnim
+              }
+            ]} />
+            <Text style={styles.liveText}>LIVE</Text>
           </View>
-        )}
-        
-        <WebView
-          source={{ html: twitchHTML }}
-          style={styles.webView}
-          javaScriptEnabled={true}
-          domStorageEnabled={true}
-          allowsInlineMediaPlayback={true}
-          mediaPlaybackRequiresUserAction={false}
-          onLoadStart={() => setLoading(true)}
-          onLoadEnd={() => setLoading(false)}
-          onError={(syntheticEvent) => {
-            const { nativeEvent } = syntheticEvent;
-            console.warn('WebView error: ', nativeEvent);
-            setLoading(false);
-          }}
-          userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-        />
-      </View>
+          <View style={styles.liveVideoBox}>
+            {Platform.OS === 'web' ? (
+              (() => {
+                const parentDomain = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
+                const twitchUrl = `https://player.twitch.tv/?channel=tele_potencia_int&parent=${parentDomain}&autoplay=true&muted=true`;
+                return (
+                  <iframe
+                    src={twitchUrl}
+                    frameBorder="0"
+                    allowFullScreen={true}
+                    scrolling="no"
+                    height="480"
+                    width="100%"
+                    title="Twitch Live Stream"
+                    style={{ borderRadius: 10, background: '#000', display: 'block' }}
+                  />
+                );
+              })()
+            ) : (
+              <WebView
+                source={{ uri: 'https://player.twitch.tv/?channel=tele_potencia_int&parent=localhost&autoplay=true&muted=true' }}
+                style={styles.webview}
+                allowsFullscreenVideo
+                javaScriptEnabled
+                domStorageEnabled
+                startInLoadingState
+              />
+            )}
+          </View>
+        </View>
+
+        {/* Sección de videos offline eliminada */}
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  container: { 
+    flex: 1, 
     backgroundColor: '#111827',
+  },
+  scrollContainer: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: 100, // Espacio para el tab bar
   },
   header: {
     backgroundColor: '#1f2937',
@@ -108,28 +140,87 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 2,
   },
-  webViewContainer: {
-    flex: 1,
-    position: 'relative',
+  liveSection: {
+    backgroundColor: '#1f2937',
+    margin: 20,
+    padding: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#374151',
   },
-  webView: {
+  liveVideoBox: {
+    width: '100%',
+    aspectRatio: 16/9,
+    backgroundColor: '#000',
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginTop: 10,
+    marginBottom: 10,
+  },
+  webview: {
     flex: 1,
+    width: '100%',
+    height: Platform.OS === 'web' ? 315 : undefined,
+    minHeight: 200,
+    borderRadius: 10,
     backgroundColor: '#000',
   },
-  loadingContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: '#111827',
+  liveBadge: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1,
+    backgroundColor: '#18181b',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginBottom: 10,
   },
-  loadingText: {
-    color: 'white',
+  liveIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#ef4444',
+    marginRight: 6,
+
+  },
+  liveText: {
+    color: '#ef4444',
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+  },
+  workingText: {
+    color: '#9ca3af',
     fontSize: 16,
-    marginTop: 16,
+    fontStyle: 'italic',
+  },
+  videosSection: { marginTop: 10, paddingHorizontal: 10 },
+  sectionTitle: { color: '#fff', fontSize: 16, fontWeight: '600', marginBottom: 10 },
+  videoItem: { 
+    marginRight: 15, 
+    width: width * 0.6,
+    backgroundColor: '#1f2937',
+    borderRadius: 10,
+    overflow: 'hidden',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  thumbnail: { 
+    width: '100%', 
+    height: width * 0.6 * 9/16, // 16:9 aspect ratio
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  videoTitle: { 
+    color: '#fff', 
+    textAlign: 'left', 
+    marginTop: 8,
+    marginBottom: 8,
+    marginHorizontal: 10,
+    fontSize: 14,
+    fontWeight: '500',
   },
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Platform } from 'react-native';
 
 export default function TabLayout() {
   return (
@@ -14,9 +14,10 @@ export default function TabLayout() {
           backgroundColor: '#111827',
           borderTopColor: '#374151',
           borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 88 : 60,
-          paddingBottom: Platform.OS === 'ios' ? 34 : 8,
+          height: Platform.select({ ios: 85, android: 70, default: 60 }),
           paddingTop: 8,
+          paddingBottom: Platform.select({ ios: 20, android: 8, default: 8 }),
+          elevation: 0,
         },
         tabBarLabelStyle: {
           fontSize: 12,
@@ -33,15 +34,7 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="radio"
-        options={{
-          title: 'Radio',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="radio" size={size} color={color} />
-          ),
-        }}
-      />
+
       <Tabs.Screen
         name="tv"
         options={{
@@ -51,30 +44,23 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="movies"
-        options={{
-          title: 'Movies',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="film" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="about"
-        options={{
-          title: 'About',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="information-circle" size={size} color={color} />
-          ),
-        }}
-      />
+
       <Tabs.Screen
         name="contact"
         options={{
           title: 'Contact',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="mail" size={size} color={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="about"
+        options={{
+          title: 'About',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="information-circle" size={size} color={color} />
           ),
         }}
       />

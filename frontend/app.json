@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "Radio Potencia",
@@ -5,6 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
+    "scheme": "radiopotencia",
     "splash": {
       "image": "./assets/logo.png",
       "resizeMode": "contain",
@@ -20,7 +22,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.radiopotencia12.app",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["audio"]
       }
     },
     "android": {
@@ -28,7 +31,9 @@
         "foregroundImage": "./assets/logo.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.radiopotencia12.app"
+      "package": "com.radiopotencia12.app",
+      "permissions": ["FOREGROUND_SERVICE", "WAKE_LOCK"],
+      "softwareKeyboardLayoutMode": "pan"
     },
     "web": {
       "favicon": "./assets/logo.png"
